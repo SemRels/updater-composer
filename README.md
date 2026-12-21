@@ -8,9 +8,18 @@
 
 Updates the `version` field in `composer.json` when explicitly opted in.
 
-Composer 2.x typically derives package versions from VCS tags, so hardcoding `version` in `composer.json` is discouraged. This plugin therefore follows the updater plugin subprocess contract used by `updater-npm`, but leaves the manifest unchanged unless `SEMREL_PLUGIN_UPDATE_VERSION_FIELD=true` is set.
+Composer 2.x typically derives package versions from VCS tags, so hardcoding
+`version` in `composer.json` is discouraged. This plugin therefore follows the
+updater plugin subprocess contract used by `updater-npm`, but leaves the
+manifest unchanged unless `SEMREL_PLUGIN_UPDATE_VERSION_FIELD=true` is set.
 
-This plugin is distributed as the standalone Go binary `semrel-plugin-updater-composer`. Semrel executes the binary as a subprocess, provides plugin configuration through `SEMREL_PLUGIN_*` environment variables, provides release context through `SEMREL_*` environment variables, reads standard output, and treats exit code `0` as success and any non-zero exit code as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your `$PATH`.
+This plugin is distributed as the standalone Go binary
+`semrel-plugin-updater-composer`. Semrel executes the binary as a subprocess,
+provides plugin configuration through `SEMREL_PLUGIN_*` environment variables,
+provides release context through `SEMREL_*` environment variables, reads
+standard output, and treats exit code `0` as success and any non-zero exit code
+as failure. Install the binary in `~/.semrel/plugins/` or anywhere on your
+`$PATH`.
 
 ## Installation
 
@@ -22,13 +31,15 @@ go install github.com/SemRels/updater-composer/cmd/plugin@latest
 
 ### Docker
 
-Pre-built, multi-platform images (linux/amd64, linux/arm64) are published to the GitHub Container Registry on every release:
+Pre-built, multi-platform images (linux/amd64, linux/arm64) are published to the
+GitHub Container Registry on every release:
 
 ```bash
 docker pull ghcr.io/semrels/updater-composer:latest
 ```
 
-Images are signed with [cosign](https://github.com/sigstore/cosign) and include a full SBOM attestation. Verify the signature:
+Images are signed with [cosign](https://github.com/sigstore/cosign) and include
+a full SBOM attestation. Verify the signature:
 
 ```bash
 cosign verify ghcr.io/semrels/updater-composer:latest \
@@ -71,7 +82,10 @@ plugins:
 
 ## Options
 
-Every option can be set as an entry under `args` in `.semrel.yaml`. semrel passes each entry to the plugin as the environment variable shown in the table, so you can also set that variable directly (for example in your CI environment) instead of using `args`.
+Every option can be set as an entry under `args` in `.semrel.yaml`. semrel
+passes each entry to the plugin as the environment variable shown in the table,
+so you can also set that variable directly (for example in your CI environment)
+instead of using `args`.
 
 | Argument | Environment variable | Required | Description | Default |
 | --- | --- | --- | --- | --- |
@@ -89,7 +103,11 @@ Every option can be set as an entry under `args` in `.semrel.yaml`. semrel passe
 
 ## Example behavior
 
-By default the plugin is a successful no-op and logs why it did not touch `composer.json`. When `SEMREL_PLUGIN_UPDATE_VERSION_FIELD=true`, it writes the next release version to the manifest, strips any leading `v` from `SEMREL_VERSION`, and preserves the existing key order and formatting as much as possible.
+By default the plugin is a successful no-op and logs why it did not touch
+`composer.json`. When `SEMREL_PLUGIN_UPDATE_VERSION_FIELD=true`, it writes the
+next release version to the manifest, strips any leading `v` from
+`SEMREL_VERSION`, and preserves the existing key order and formatting as much as
+possible.
 
 ## License
 

@@ -10,10 +10,17 @@ import (
 	"os"
 	"strings"
 
+	"github.com/SemRels/semrel-api/sdk"
 	updaterplugin "github.com/SemRels/updater-composer/internal/plugin"
 )
 
-const pluginSchemaVersion = 1
+const (
+	pluginName          = "updater-composer"
+	pluginSchemaVersion = 1
+)
+
+// version is set at build time via -ldflags "-X main.version=...".
+var version = "dev"
 
 type versionUpdater interface {
 	Preview(path, version string, addIfMissing bool) (updaterplugin.Result, error)
@@ -21,7 +28,13 @@ type versionUpdater interface {
 }
 
 func main() {
-	os.Exit(run(os.Stdout, os.Stderr, os.Getenv, updaterplugin.NewUpdater()))
+	sdk.Serve(sdk.Plugin{
+		Name:           pluginName,
+		Version:        version,
+		SchemaVersion:  pluginSchemaVersion,
+		SupportsDryRun: true,
+		Updater:        &updaterServer{stderr: os.Stderr},
+	})
 }
 
 func run(stdout, stderr io.Writer, getenv func(string) string, updater versionUpdater) int {
@@ -37,13 +50,7 @@ func run(stdout, stderr io.Writer, getenv func(string) string, updater versionUp
 	}
 	version = strings.TrimPrefix(version, "v")
 
-	file := getenv("SEMREL_PLUGIN_FILE")
-	if file == "" {
-		file = getenv("SEMREL_PLUGIN_COMPOSER_FILE")
-	}
-	if file == "" {
-		file = "composer.json"
-	}
+	file := targetFile(getenv)
 
 	dryRun := getenv("SEMREL_DRY_RUN") == "true" || getenv("SEMREL_DRY_RUN") == "1" || getenv("SEMREL_PLUGIN_DRY_RUN") == "true"
 
@@ -93,4 +100,14 @@ func run(stdout, stderr io.Writer, getenv func(string) string, updater versionUp
 		_, _ = fmt.Fprintf(stdout, "updater-composer: updated %s to version %s\n", file, version)
 	}
 	return 0
+}
+
+func targetFile(getenv func(string) string) string {
+	if file := getenv("SEMREL_PLUGIN_FILE"); file != "" {
+		return file
+	}
+	if file := getenv("SEMREL_PLUGIN_COMPOSER_FILE"); file != "" {
+		return file
+	}
+	return "composer.json"
 }
